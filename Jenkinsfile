@@ -209,7 +209,7 @@ pipeline {
                     echo "--- after cleanup ---"
                     kubectl get all,pv,pvc -A | grep -E 'shop|monitoring' || echo "no application or monitoring resources left"
                     docker ps -a --filter name=shop
-                    docker images | grep -E 'REPOSITORY|shop-'
+                    docker images --format '{{.Repository}}:{{.Tag}}' | grep -E 'shop-' || echo "no application images left"
                 '''
             }
         }
