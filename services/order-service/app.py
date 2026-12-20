@@ -64,7 +64,7 @@ def create_app(database_url=None, product_url=None, http=requests):
         if reply.status_code != 200:
             return jsonify(reply.json()), reply.status_code
         product = reply.json()
-        total = round(product["price"] + quantity, 2)
+        total = round(product["price"] * quantity, 2)
         with engine.begin() as conn:
             order_id = conn.execute(orders.insert().values(
                 customer=customer, product=product["name"], quantity=quantity, total=total)).inserted_primary_key[0]
