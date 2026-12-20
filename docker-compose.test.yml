@@ -1,0 +1,24 @@
+# Temporary environment for the functional test stage.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: shop, POSTGRES_PASSWORD: shop-test-pw, POSTGRES_DB: shop}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop -h 127.0.0.1"]
+      interval: 2s
+      retries: 30
+  product-service:
+    image: ${PRODUCT_IMAGE}
+    environment: {DATABASE_URL: "postgresql+psycopg://shop:shop-test-pw@postgres:5432/shop", WORK_ITERATIONS: "1000"}
+    depends_on: {postgres: {condition: service_healthy}}
+  order-service:
+    image: ${ORDER_IMAGE}
+    environment: {DATABASE_URL: "postgresql+psycopg://shop:shop-test-pw@postgres:5432/shop"}
+    depends_on: {postgres: {condition: service_healthy}}
+  frontend:
+    image: ${FRONTEND_IMAGE}
+    depends_on: [product-service, order-service]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/')"]
+      interval: 3s
+      retries: 30

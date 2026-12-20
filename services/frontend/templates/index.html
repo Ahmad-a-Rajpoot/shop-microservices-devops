@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TechShop</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1b1f24}
+    table{border-collapse:collapse;width:100%;margin-bottom:24px}
+    td,th{border-bottom:1px solid #d9dde3;padding:6px 8px;text-align:left}
+    input,select,button{padding:6px 8px;margin-right:8px}
+    #message{padding:8px 12px;border:1px solid}
+    .ok{background:#e7f6ea;border-color:#2e7d32}.err{background:#fdecea;border-color:#c62828}
+    footer{color:#667;font-size:13px;margin-top:24px}
+  </style>
+</head>
+<body>
+  <h1>TechShop</h1>
+  {% if message %}<p id="message" class="{{ 'ok' if ok else 'err' }}">{{ message }}</p>{% endif %}
+  <h2>Products</h2>
+  <table id="products">
+    <tr><th>Item</th><th>Price</th><th>Availability</th></tr>
+    {% for p in products %}<tr class="product"><td>{{ p.name }}</td><td>${{ '%.2f'|format(p.price) }}</td><td>{{ 'In stock' if p.stock else 'Out of stock' }}</td></tr>{% endfor %}
+  </table>
+  <h2>Place an order</h2>
+  <form method="post" action="/order">
+    <input name="customer" id="customer" placeholder="Your name" required maxlength="80">
+    <select name="product_id" id="product">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+    <input name="quantity" id="quantity" type="number" min="1" value="1" required>
+    <button id="place" type="submit">Place order</button>
+  </form>
+  <h2>Recent orders</h2>
+  <table id="orders">
+    <tr><th>#</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th></tr>
+    {% for o in orders %}<tr class="order"><td>{{ o.id }}</td><td>{{ o.customer }}</td><td>{{ o['product'] }}</td><td>{{ o.quantity }}</td><td>${{ '%.2f'|format(o.total) }}</td></tr>{% endfor %}
+  </table>
+  <footer>version <b id="version">{{ version }}</b> served by pod {{ pod }}</footer>
+</body>
+</html>

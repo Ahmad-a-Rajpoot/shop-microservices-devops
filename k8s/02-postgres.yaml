@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shop-db
+  namespace: shop
+stringData:
+  # Lab-only credentials for a throwaway local cluster.
+  POSTGRES_USER: shop
+  POSTGRES_PASSWORD: shop-lab-pw
+  POSTGRES_DB: shop
+  DATABASE_URL: postgresql+psycopg://shop:shop-lab-pw@postgres:5432/shop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: shop
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{containerPort: 5432}]
+          envFrom: [{secretRef: {name: shop-db}}]
+          env: [{name: PGDATA, value: /var/lib/postgresql/data/pgdata}]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, shop, -h, 127.0.0.1]}
+            periodSeconds: 5
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: shop-postgres-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: shop
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432, targetPort: 5432}]
